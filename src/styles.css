@@ -21,6 +21,18 @@ input {
   font: inherit;
 }
 
+a {
+  color: #14532d;
+  font-weight: 800;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 3px;
+}
+
 .shell {
   width: min(1180px, calc(100vw - 32px));
   margin: 0 auto;
@@ -260,6 +272,37 @@ button {
   height: 20px;
 }
 
+.source-band {
+  margin-top: 16px;
+  padding: 18px;
+  border: 1px solid #d7dee8;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.source-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.source-list article {
+  min-height: 120px;
+  padding: 14px;
+  border-radius: 8px;
+  background: #f5f7fa;
+}
+
+.source-list h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.source-list p {
+  margin-bottom: 0;
+  color: #394b59;
+}
+
 .scan-panel p {
   margin-bottom: 0;
   color: #52606d;
@@ -307,5 +350,9 @@ button {
 
   .check-head {
     display: grid;
+  }
+
+  .source-list {
+    grid-template-columns: 1fr;
   }
 }

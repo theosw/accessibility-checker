@@ -135,3 +135,30 @@ export const toolLimits = [
   "Results should show blocked content, partial renders, and uncertain findings clearly.",
   "Cross-checking tools helps, but human verification is still the trust anchor."
 ];
+
+export const researchSources = [
+  {
+    label: "Government of Canada Accessibility Testing 101",
+    url: "https://a11y.canada.ca/en/accessibility-testing-101/",
+    note:
+      "Emphasizes combining tools with keyboard testing, assistive technology, form review, media checks, validation, and zoom/reflow testing."
+  },
+  {
+    label: "Reddit: WAVE false results discussion",
+    url: "https://www.reddit.com/r/accessibility/comments/1sy3yck/wave_accessibility_check_giving_false_results/",
+    note:
+      "Users report lost time when a scanner analyzes an incomplete render without clearly warning that the scan target was partial."
+  },
+  {
+    label: "Reddit: accessibility testing tool stacks",
+    url: "https://www.reddit.com/r/accessibility/comments/1m5wfql/accessibility_testing_tools_what_are_your_goto/",
+    note:
+      "Practitioners describe mixed workflows: WCAG knowledge, checklists, axe, WAVE, Accessibility Insights, screen readers, zoom, and external audits."
+  },
+  {
+    label: "Stack Overflow: Accessibility Insights and axe differences",
+    url: "https://stackoverflow.com/questions/64151819/accessibility-insights-automated-test-differ-from-axe",
+    note:
+      "Even tools using the same engine can expose different results depending on rule selection and confidence policy."
+  }
+];

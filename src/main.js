@@ -1,7 +1,9 @@
 import "./styles.css";
-import { checks, toolLimits } from "./checks.js";
+import { checks, researchSources, toolLimits } from "./checks.js";
 
 const app = document.querySelector("#app");
+const storageKey = "accessibility-checker-state";
+const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
 
 const counts = checks.reduce(
   (totals, check) => {
@@ -32,7 +34,7 @@ app.innerHTML = `
       <form class="target-form">
         <label for="target-url">Page URL</label>
         <div class="input-row">
-          <input id="target-url" name="target-url" type="url" placeholder="https://example.ca/page" />
+          <input id="target-url" name="target-url" type="url" placeholder="https://example.ca/page" value="${saved.targetUrl || ""}" />
           <button type="submit">Start review</button>
         </div>
       </form>
@@ -104,7 +106,7 @@ app.innerHTML = `
                   ${check.steps.map((step) => `<li>${step}</li>`).join("")}
                 </ol>
                 <label class="verify">
-                  <input type="checkbox" data-check="${check.id}" />
+                  <input type="checkbox" data-check="${check.id}" ${saved.verified?.includes(check.id) ? "checked" : ""} />
                   Evidence captured
                 </label>
               </article>
@@ -113,12 +115,42 @@ app.innerHTML = `
           .join("")}
       </section>
     </section>
+
+    <section class="source-band" aria-labelledby="source-title">
+      <h2 id="source-title">Research basis</h2>
+      <div class="source-list">
+        ${researchSources
+          .map(
+            (source) => `
+              <article>
+                <h3><a href="${source.url}" target="_blank" rel="noreferrer">${source.label}</a></h3>
+                <p>${source.note}</p>
+              </article>
+            `
+          )
+          .join("")}
+      </div>
+    </section>
   </section>
 `;
 
 const filterButtons = [...document.querySelectorAll(".filter")];
 const cards = [...document.querySelectorAll(".check-card")];
 const verifiedMetric = document.querySelector(".metric.caution span");
+const targetInput = document.querySelector("#target-url");
+const exportButton = document.querySelector(".icon-button");
+
+const updateSavedState = () => {
+  const verified = [...document.querySelectorAll("[data-check]:checked")].map((input) => input.dataset.check);
+  localStorage.setItem(
+    storageKey,
+    JSON.stringify({
+      targetUrl: targetInput.value,
+      verified
+    })
+  );
+  verifiedMetric.textContent = verified.length;
+};
 
 filterButtons.forEach((button) => {
   button.addEventListener("click", () => {
@@ -135,6 +167,40 @@ filterButtons.forEach((button) => {
 document.addEventListener("change", (event) => {
   if (!event.target.matches("[data-check]")) return;
 
-  const verified = document.querySelectorAll("[data-check]:checked").length;
-  verifiedMetric.textContent = verified;
+  updateSavedState();
 });
+
+targetInput.addEventListener("input", updateSavedState);
+
+document.querySelector(".target-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  updateSavedState();
+});
+
+exportButton.addEventListener("click", () => {
+  const verified = new Set([...document.querySelectorAll("[data-check]:checked")].map((input) => input.dataset.check));
+  const lines = [
+    "# Accessibility Review Report",
+    "",
+    `Target: ${targetInput.value || "Not specified"}`,
+    `Generated: ${new Date().toLocaleString()}`,
+    "",
+    "## Verification Status",
+    ...checks.map((check) => `- ${verified.has(check.id) ? "[x]" : "[ ]"} ${check.title} (${check.wcag})`),
+    "",
+    "## Manual Attention",
+    ...checks
+      .filter((check) => !verified.has(check.id))
+      .map((check) => `- ${check.severity}: ${check.title} — ${check.why}`)
+  ];
+
+  const blob = new Blob([lines.join("\n")], { type: "text/markdown" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "accessibility-review.md";
+  link.click();
+  URL.revokeObjectURL(url);
+});
+
+updateSavedState();
