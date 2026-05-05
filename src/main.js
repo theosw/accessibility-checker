@@ -4,6 +4,7 @@ import { checks, researchSources, toolLimits } from "./checks.js";
 const app = document.querySelector("#app");
 const storageKey = "accessibility-checker-state";
 const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+const hasStartedReview = Boolean(saved.reviewStartedAt);
 
 const counts = checks.reduce(
   (totals, check) => {
@@ -37,26 +38,50 @@ app.innerHTML = `
           <input id="target-url" name="target-url" type="url" placeholder="https://example.ca/page" value="${saved.targetUrl || ""}" />
           <button type="submit">Start review</button>
         </div>
+        <p class="form-note" id="target-status" role="status">
+          ${
+            hasStartedReview
+              ? `Guided review started for ${saved.targetUrl}.`
+              : "Enter a URL to create a guided review workspace. This does not run a live crawl yet."
+          }
+        </p>
       </form>
     </section>
 
     <section class="summary-grid" aria-label="Review summary">
       <article class="metric">
         <span>${checks.length}</span>
-        <p>guided checks</p>
+        <p>check templates</p>
       </article>
       <article class="metric">
         <span>${counts.high + counts.critical}</span>
-        <p>high-risk areas</p>
+        <p>priority prompts</p>
       </article>
       <article class="metric">
         <span>${counts.manual}</span>
-        <p>manual tasks</p>
+        <p>manual checks</p>
       </article>
       <article class="metric caution">
         <span>0</span>
-        <p>verified yet</p>
+        <p>evidence captured</p>
       </article>
+    </section>
+
+    <section class="session-panel ${hasStartedReview ? "is-active" : ""}" aria-labelledby="session-title">
+      <div>
+        <p class="eyebrow">Current session</p>
+        <h2 id="session-title">${hasStartedReview ? "Ready for guided testing" : "No review started"}</h2>
+        <p id="session-copy">
+          ${
+            hasStartedReview
+              ? "Use the checklist below to capture evidence. Template counts are not detected page issues."
+              : "The checklist below is the review framework. Start a review to bind evidence and exports to a target URL."
+          }
+        </p>
+      </div>
+      <a class="target-link ${saved.targetUrl ? "" : "is-disabled"}" href="${saved.targetUrl || "#"}" target="_blank" rel="noreferrer">
+        Open target
+      </a>
     </section>
 
     <section class="workspace">
@@ -138,18 +163,63 @@ const filterButtons = [...document.querySelectorAll(".filter")];
 const cards = [...document.querySelectorAll(".check-card")];
 const verifiedMetric = document.querySelector(".metric.caution span");
 const targetInput = document.querySelector("#target-url");
+const targetStatus = document.querySelector("#target-status");
 const exportButton = document.querySelector(".icon-button");
+const sessionPanel = document.querySelector(".session-panel");
+const sessionTitle = document.querySelector("#session-title");
+const sessionCopy = document.querySelector("#session-copy");
+const targetLink = document.querySelector(".target-link");
 
-const updateSavedState = () => {
+const getVerifiedChecks = () => {
+  return [...document.querySelectorAll("[data-check]:checked")].map((input) => input.dataset.check);
+};
+
+const getSavedState = () => {
+  return JSON.parse(localStorage.getItem(storageKey) || "{}");
+};
+
+const updateSavedState = (updates = {}) => {
   const verified = [...document.querySelectorAll("[data-check]:checked")].map((input) => input.dataset.check);
+  const current = getSavedState();
   localStorage.setItem(
     storageKey,
     JSON.stringify({
+      ...current,
       targetUrl: targetInput.value,
-      verified
+      verified,
+      ...updates
     })
   );
   verifiedMetric.textContent = verified.length;
+};
+
+const normalizeTargetUrl = () => {
+  const rawValue = targetInput.value.trim();
+  if (!rawValue) return "";
+
+  try {
+    return new URL(rawValue).href;
+  } catch {
+    try {
+      return new URL(`https://${rawValue}`).href;
+    } catch {
+      return "";
+    }
+  }
+};
+
+const updateSessionUi = ({ targetUrl, startedAt }) => {
+  const isActive = Boolean(targetUrl && startedAt);
+  sessionPanel.classList.toggle("is-active", isActive);
+  sessionTitle.textContent = isActive ? "Ready for guided testing" : "No review started";
+  sessionCopy.textContent = isActive
+    ? "Use the checklist below to capture evidence. Template counts are not detected page issues."
+    : "The checklist below is the review framework. Start a review to bind evidence and exports to a target URL.";
+  targetLink.href = targetUrl || "#";
+  targetLink.classList.toggle("is-disabled", !targetUrl);
+  targetStatus.textContent = isActive
+    ? `Guided review started for ${targetUrl}.`
+    : "Enter a URL to create a guided review workspace. This does not run a live crawl yet.";
 };
 
 filterButtons.forEach((button) => {
@@ -170,11 +240,25 @@ document.addEventListener("change", (event) => {
   updateSavedState();
 });
 
-targetInput.addEventListener("input", updateSavedState);
+targetInput.addEventListener("input", () => {
+  updateSavedState({ reviewStartedAt: "" });
+  updateSessionUi({ targetUrl: targetInput.value, startedAt: "" });
+});
 
 document.querySelector(".target-form").addEventListener("submit", (event) => {
   event.preventDefault();
-  updateSavedState();
+  const targetUrl = normalizeTargetUrl();
+
+  if (!targetUrl) {
+    targetStatus.textContent = "Enter a valid URL before starting the review.";
+    targetInput.focus();
+    return;
+  }
+
+  targetInput.value = targetUrl;
+  const reviewStartedAt = new Date().toISOString();
+  updateSavedState({ targetUrl, reviewStartedAt, verified: getVerifiedChecks() });
+  updateSessionUi({ targetUrl, startedAt: reviewStartedAt });
 });
 
 exportButton.addEventListener("click", () => {
@@ -204,3 +288,4 @@ exportButton.addEventListener("click", () => {
 });
 
 updateSavedState();
+updateSessionUi({ targetUrl: saved.targetUrl || "", startedAt: saved.reviewStartedAt || "" });
