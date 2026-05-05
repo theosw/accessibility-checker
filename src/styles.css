@@ -34,9 +34,36 @@ input:focus-visible {
 }
 
 .shell {
+  position: relative;
   width: min(1180px, calc(100vw - 32px));
   margin: 0 auto;
   padding: 28px 0 48px;
+}
+
+.toast {
+  position: sticky;
+  top: 12px;
+  z-index: 10;
+  width: fit-content;
+  max-width: min(560px, calc(100vw - 32px));
+  margin: 0 auto 12px;
+  border-radius: 8px;
+  padding: 12px 16px;
+  background: #14532d;
+  color: #ffffff;
+  font-weight: 800;
+  text-align: center;
+  box-shadow: 0 12px 28px rgba(20, 83, 45, 0.24);
+  opacity: 0;
+  transform: translateY(-8px);
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .topbar {
@@ -129,6 +156,10 @@ button {
 
 .session-panel.is-active {
   border-left-color: #14532d;
+}
+
+.session-panel.pulse {
+  animation: session-pulse 1200ms ease-out;
 }
 
 .session-panel p {
@@ -379,7 +410,24 @@ button {
 }
 
 .input-row button {
+  min-width: 132px;
   padding: 0 18px;
+}
+
+@keyframes session-pulse {
+  0% {
+    border-color: #14532d;
+    box-shadow: 0 0 0 0 rgba(20, 83, 45, 0.32);
+  }
+
+  70% {
+    box-shadow: 0 0 0 10px rgba(20, 83, 45, 0);
+  }
+
+  100% {
+    border-color: #d7dee8;
+    box-shadow: 0 0 0 0 rgba(20, 83, 45, 0);
+  }
 }
 
 @media (max-width: 760px) {

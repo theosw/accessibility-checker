@@ -17,6 +17,10 @@ const counts = checks.reduce(
 
 app.innerHTML = `
   <section class="shell">
+    <div class="toast" role="status" aria-live="polite" hidden>
+      Review started
+    </div>
+
     <header class="topbar">
       <div>
         <p class="eyebrow">WCAG 2.2 guided review</p>
@@ -36,7 +40,7 @@ app.innerHTML = `
         <label for="target-url">Page URL</label>
         <div class="input-row">
           <input id="target-url" name="target-url" type="url" placeholder="https://example.ca/page" value="${saved.targetUrl || ""}" />
-          <button type="submit">Start review</button>
+          <button type="submit" class="start-button">Start review</button>
         </div>
         <p class="form-note" id="target-status" role="status">
           ${
@@ -165,10 +169,13 @@ const verifiedMetric = document.querySelector(".metric.caution span");
 const targetInput = document.querySelector("#target-url");
 const targetStatus = document.querySelector("#target-status");
 const exportButton = document.querySelector(".icon-button");
+const startButton = document.querySelector(".start-button");
 const sessionPanel = document.querySelector(".session-panel");
 const sessionTitle = document.querySelector("#session-title");
 const sessionCopy = document.querySelector("#session-copy");
 const targetLink = document.querySelector(".target-link");
+const toast = document.querySelector(".toast");
+let toastTimeout;
 
 const getVerifiedChecks = () => {
   return [...document.querySelectorAll("[data-check]:checked")].map((input) => input.dataset.check);
@@ -222,6 +229,24 @@ const updateSessionUi = ({ targetUrl, startedAt }) => {
     : "Enter a URL to create a guided review workspace. This does not run a live crawl yet.";
 };
 
+const showStartFeedback = (targetUrl) => {
+  window.clearTimeout(toastTimeout);
+  toast.textContent = `Review started for ${targetUrl}`;
+  toast.hidden = false;
+  toast.classList.add("is-visible");
+  startButton.textContent = "Review started";
+  sessionPanel.classList.remove("pulse");
+  requestAnimationFrame(() => sessionPanel.classList.add("pulse"));
+
+  toastTimeout = window.setTimeout(() => {
+    toast.classList.remove("is-visible");
+    startButton.textContent = "Start review";
+    window.setTimeout(() => {
+      toast.hidden = true;
+    }, 200);
+  }, 2200);
+};
+
 filterButtons.forEach((button) => {
   button.addEventListener("click", () => {
     const filter = button.dataset.filter;
@@ -259,6 +284,8 @@ document.querySelector(".target-form").addEventListener("submit", (event) => {
   const reviewStartedAt = new Date().toISOString();
   updateSavedState({ targetUrl, reviewStartedAt, verified: getVerifiedChecks() });
   updateSessionUi({ targetUrl, startedAt: reviewStartedAt });
+  showStartFeedback(targetUrl);
+  sessionPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
 });
 
 exportButton.addEventListener("click", () => {
