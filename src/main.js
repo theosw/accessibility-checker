@@ -36,7 +36,7 @@ app.innerHTML = `
         <h2 id="scan-title">Review target</h2>
         <p>Combine automated signals with keyboard, content, and assistive technology checks.</p>
       </div>
-      <form class="target-form">
+      <form class="target-form ${hasStartedReview ? "is-complete" : ""}">
         <label for="target-url">Page URL</label>
         <div class="input-row">
           <input id="target-url" name="target-url" type="url" placeholder="https://example.ca/page" value="${saved.targetUrl || ""}" />
@@ -71,7 +71,7 @@ app.innerHTML = `
       </article>
     </section>
 
-    <section class="session-panel ${hasStartedReview ? "is-active" : ""}" aria-labelledby="session-title">
+    <section class="session-panel ${hasStartedReview ? "is-active" : ""}" aria-labelledby="session-title" tabindex="-1">
       <div>
         <p class="eyebrow">Current session</p>
         <h2 id="session-title">${hasStartedReview ? "Ready for guided testing" : "No review started"}</h2>
@@ -168,6 +168,7 @@ const cards = [...document.querySelectorAll(".check-card")];
 const verifiedMetric = document.querySelector(".metric.caution span");
 const targetInput = document.querySelector("#target-url");
 const targetStatus = document.querySelector("#target-status");
+const targetForm = document.querySelector(".target-form");
 const exportButton = document.querySelector(".icon-button");
 const startButton = document.querySelector(".start-button");
 const sessionPanel = document.querySelector(".session-panel");
@@ -217,6 +218,7 @@ const normalizeTargetUrl = () => {
 
 const updateSessionUi = ({ targetUrl, startedAt }) => {
   const isActive = Boolean(targetUrl && startedAt);
+  targetForm.classList.toggle("is-complete", isActive);
   sessionPanel.classList.toggle("is-active", isActive);
   sessionTitle.textContent = isActive ? "Ready for guided testing" : "No review started";
   sessionCopy.textContent = isActive
@@ -225,7 +227,7 @@ const updateSessionUi = ({ targetUrl, startedAt }) => {
   targetLink.href = targetUrl || "#";
   targetLink.classList.toggle("is-disabled", !targetUrl);
   targetStatus.textContent = isActive
-    ? `Guided review started for ${targetUrl}.`
+    ? `Target saved. Guided review started for ${targetUrl}.`
     : "Enter a URL to create a guided review workspace. This does not run a live crawl yet.";
 };
 
@@ -285,7 +287,9 @@ document.querySelector(".target-form").addEventListener("submit", (event) => {
   updateSavedState({ targetUrl, reviewStartedAt, verified: getVerifiedChecks() });
   updateSessionUi({ targetUrl, startedAt: reviewStartedAt });
   showStartFeedback(targetUrl);
+  targetInput.blur();
   sessionPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  sessionPanel.focus({ preventScroll: true });
 });
 
 exportButton.addEventListener("click", () => {
