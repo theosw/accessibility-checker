@@ -39,7 +39,7 @@ app.innerHTML = `
       <form class="target-form ${hasStartedReview ? "is-complete" : ""}">
         <label for="target-url">Page URL</label>
         <div class="input-row">
-          <input id="target-url" name="target-url" type="url" placeholder="https://example.ca/page" value="${saved.targetUrl || ""}" />
+          <input id="target-url" name="target-url" type="text" inputmode="url" autocomplete="url" placeholder="example.ca/page" value="${saved.targetUrl || ""}" />
           <button type="submit" class="start-button">Start review</button>
         </div>
         <p class="form-note" id="target-status" role="status">
