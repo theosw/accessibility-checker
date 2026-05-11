@@ -2,7 +2,7 @@
 
 A guided accessibility review workspace for teams that need more than a raw automated scan.
 
-The product direction is based on a few practical lessons from current guidance and practitioner discussions:
+The product direction is based on a few practical lessons from accessibility guidance:
 
 - Automated accessibility tools are useful for fast feedback, but they do not prove WCAG conformance.
 - Incomplete page renders must be made explicit because partial scans can send reviewers chasing false issues.
@@ -23,9 +23,8 @@ npm run dev
 - Local evidence tracking in the browser.
 - Markdown report export for review handoff.
 
-## Research sources
+## References
 
 - Government of Canada Accessibility Testing 101: https://a11y.canada.ca/en/accessibility-testing-101/
-- Reddit discussion about WAVE false or partial results: https://www.reddit.com/r/accessibility/comments/1sy3yck/wave_accessibility_check_giving_false_results/
-- Reddit discussion about current accessibility testing stacks: https://www.reddit.com/r/accessibility/comments/1m5wfql/accessibility_testing_tools_what_are_your_goto/
-- Stack Overflow discussion about axe and Accessibility Insights result differences: https://stackoverflow.com/questions/64151819/accessibility-insights-automated-test-differ-from-axe
+- W3C Web Content Accessibility Guidelines 2.2: https://www.w3.org/TR/WCAG22/
+- W3C Easy Checks: https://www.w3.org/WAI/test-evaluate/preliminary/
